@@ -8,7 +8,10 @@ No resource pack is required: the head always renders the owner's real skin via 
 player-head item, and each limb falls back to a block colored to match that player's skin until
 its name is packed into a custom resource pack with `build skragdoll resourcepack from` (see
 below) — the resource pack is only needed for limbs to show the actual skin texture instead of a
-block, and only for names you've explicitly packed.
+block, and only for names you've explicitly packed. This per-limb fallback is also per-viewer: even
+for a packed name, only players who actually have the resource pack loaded (per Minecraft's own
+resource-pack status, tracked server-side) see the real skin texture — everyone else just sees the
+block, never a broken/missing-texture model.
 
 ## Requirements
 

@@ -130,6 +130,8 @@ public final class Ragdoll {
 
     final PhysicsRigidBody[] bodies = new PhysicsRigidBody[6];
     final Display[] displays = new Display[6];
+    // Non-null only for a packed limb's block backup - see PackVisibility/SkinModels.
+    final Display[] fallbackDisplays = new Display[6];
     final boolean[] skinStyle = new boolean[6];
     final List<ConeJoint> joints = new ArrayList<>();
     final List<PhysicsRigidBody> ground = new ArrayList<>();
@@ -184,6 +186,7 @@ public final class Ragdoll {
                 SkinModels.Spawned spawned = SkinModels.spawnPart(
                     world, toLoc(world, b), partIndex, playerName, blocks[PART_BLOCK[i]]);
                 r.displays[i] = spawned.display();
+                r.fallbackDisplays[i] = spawned.fallbackDisplay();
                 r.skinStyle[i] = spawned.skinStyle();
             }
             r.show(i);
@@ -260,7 +263,12 @@ public final class Ragdoll {
         PhysicsRigidBody b = bodies[i];
         Quaternion q = b.getPhysicsRotation(null);
         Display d = displays[i];
-        d.teleport(toLoc(world, b));
+        Display fallback = fallbackDisplays[i];
+        Location loc = toLoc(world, b);
+        d.teleport(loc);
+        if (fallback != null) {
+            fallback.teleport(loc);
+        }
         Quaternionf rot = new Quaternionf(q.getX(), q.getY(), q.getZ(), q.getW());
         if (skinStyle[i]) {
             // Player-head item display: the vanilla model is already centered on the entity, so
@@ -285,14 +293,21 @@ public final class Ragdoll {
             float[] p = PARTS[i];
             float sx = p[2] * BLOCK_VISUAL_SCALE, sy = p[3] * BLOCK_VISUAL_SCALE, sz = p[4] * BLOCK_VISUAL_SCALE;
             org.joml.Vector3f half = new org.joml.Vector3f(-sx / 2f, -sy / 2f, -sz / 2f).rotate(rot);
-            d.setTransformation(new Transformation(
+            Transformation t = new Transformation(
                 half,
                 rot,
                 new org.joml.Vector3f(sx, sy, sz),
                 new Quaternionf()
-            ));
+            );
+            d.setTransformation(t);
+            if (fallback != null) {
+                fallback.setTransformation(t);
+            }
         }
         d.setInterpolationDelay(0);
+        if (fallback != null) {
+            fallback.setInterpolationDelay(0);
+        }
     }
 
     boolean isValid() {
@@ -322,6 +337,11 @@ public final class Ragdoll {
         }
         for (Display d : displays) {
             if (d.isValid()) {
+                d.remove();
+            }
+        }
+        for (Display d : fallbackDisplays) {
+            if (d != null && d.isValid()) {
                 d.remove();
             }
         }

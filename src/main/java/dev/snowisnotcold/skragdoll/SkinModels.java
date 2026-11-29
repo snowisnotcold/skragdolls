@@ -10,6 +10,7 @@ import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -32,7 +33,8 @@ import java.util.UUID;
  */
 public final class SkinModels {
 
-    record Spawned(Display display, boolean skinStyle) {
+    /** fallbackDisplay is non-null only when display is a packed custom model with a block backup. */
+    record Spawned(Display display, Display fallbackDisplay, boolean skinStyle) {
     }
 
     private static final String[] SUFFIX = {"torso", null, "arm_l", "arm_r", "leg_l", "leg_r"};
@@ -73,18 +75,33 @@ public final class SkinModels {
         if (playerName != null && suffix != null && packed().contains(playerName.toLowerCase())) {
             ItemStack item = new ItemStack(Material.PAPER);
             item.setData(DataComponentTypes.ITEM_MODEL, Key.key("skragdoll", playerName.toLowerCase() + "_" + suffix));
-            Display d = world.spawn(location, ItemDisplay.class, e -> {
+            Display packedDisplay = world.spawn(location, ItemDisplay.class, e -> {
                 e.setItemStack(item);
+                e.setVisibleByDefault(false);
                 Ragdoll.prepare(e, partIndex);
             });
-            return new Spawned(d, false);
+            Display fallback = world.spawn(location, BlockDisplay.class, e -> {
+                e.setBlock(fallbackBlock.createBlockData());
+                e.setVisibleByDefault(false);
+                Ragdoll.prepare(e, partIndex);
+            });
+            // Each viewer sees exactly one of the two, chosen by whether they actually have the
+            // pack loaded (see PackVisibility) - never the missing-texture model a plain
+            // "everyone gets the custom model" approach would show to anyone without it.
+            JavaPlugin plugin = JavaPlugin.getPlugin(SkRagdollPlugin.class);
+            for (Player viewer : Bukkit.getOnlinePlayers()) {
+                boolean hasPack = PackVisibility.hasPack(viewer);
+                viewer.showEntity(plugin, hasPack ? packedDisplay : fallback);
+                viewer.hideEntity(plugin, hasPack ? fallback : packedDisplay);
+            }
+            return new Spawned(packedDisplay, fallback, false);
         }
 
         Display d = world.spawn(location, BlockDisplay.class, e -> {
             e.setBlock(fallbackBlock.createBlockData());
             Ragdoll.prepare(e, partIndex);
         });
-        return new Spawned(d, false);
+        return new Spawned(d, null, false);
     }
 
     /** A player-head item showing {@code textureUrl}, via the classic SkullMeta/PlayerTextures URL API. */

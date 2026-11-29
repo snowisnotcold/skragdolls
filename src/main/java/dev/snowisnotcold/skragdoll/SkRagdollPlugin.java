@@ -43,6 +43,7 @@ public final class SkRagdollPlugin extends JavaPlugin {
 
         manager = new SkRagdollManager();
         Bukkit.getScheduler().runTaskTimer(this, manager::tick, 1L, 1L);
+        PackVisibility.register(this, manager);
 
         // So Skript's own "delete {_ragdoll}" works on the handle stored by "as %-object%".
         Classes.registerClass(new ClassInfo<>(Ragdoll.class, "ragdoll")

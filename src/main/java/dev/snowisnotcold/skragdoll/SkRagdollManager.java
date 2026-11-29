@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -60,6 +61,11 @@ public final class SkRagdollManager {
     /** Called when a ragdoll is deleted directly (e.g. via Skript's "delete {var}"), to stop tracking it too. */
     void forget(Ragdoll r) {
         active.remove(r);
+    }
+
+    /** Every currently spawned ragdoll - used by PackVisibility to refresh per-player limb visibility. */
+    List<Ragdoll> active() {
+        return Collections.unmodifiableList(active);
     }
 
     public void shutdown() {
