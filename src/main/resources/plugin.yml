@@ -1,5 +1,5 @@
 name: SkRagdoll
-version: '1.0.1'
+version: '1.0.2'
 main: dev.snowisnotcold.skragdoll.SkRagdollPlugin
 api-version: '1.21'
 authors: [snowisnotcold]

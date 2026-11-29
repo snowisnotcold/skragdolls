@@ -11,7 +11,10 @@ below) — the resource pack is only needed for limbs to show the actual skin te
 block, and only for names you've explicitly packed. This per-limb fallback is also per-viewer: even
 for a packed name, only players who actually have the resource pack loaded (per Minecraft's own
 resource-pack status, tracked server-side) see the real skin texture — everyone else just sees the
-block, never a broken/missing-texture model.
+block, never a broken/missing-texture model. If every limb shows blocks even for players you know
+have the pack, double check they actually got prompted and accepted it this session — the status
+is read live from Paper (`Player#hasResourcePack()`), so it only reflects what that player's client
+most recently reported.
 
 ## Requirements
 
