@@ -4,6 +4,12 @@ A [Skript](https://github.com/SkriptLang/Skript) addon for Paper servers that sp
 ragdolls — optionally wearing a real player's skin — using [Libbulletjme](https://github.com/stephengold/Libbulletjme)
 for the joint physics.
 
+No resource pack is required: the head always renders the owner's real skin via a vanilla
+player-head item, and each limb falls back to a block colored to match that player's skin until
+its name is packed into a custom resource pack with `build skragdoll resourcepack from` (see
+below) — the resource pack is only needed for limbs to show the actual skin texture instead of a
+block, and only for names you've explicitly packed.
+
 ## Requirements
 
 - Paper 1.21.x (api-version `1.21`)
