@@ -1,0 +1,25 @@
+ragdoll:
+  # How much bigger the real-skin/block limb models render vs. their collision box (which stays
+  # tight for stable physics). 1.0 = exact collision-box size.
+  limb-visual-scale: 1.15
+
+  # Vertical nudge (in blocks) applied only to the head model, since it renders anchored at the
+  # vanilla head model's own pivot rather than recentered like every other part. Negative pulls
+  # it down toward the neck.
+  head-y-offset: -0.25
+
+  # Joint swing/twist limits in radians (see com.jme3.bullet.joints.ConeJoint#setLimit). Lower
+  # values keep the ragdoll's general body shape on impact; higher values let it flail more.
+  joints:
+    head:
+      swing1: 0.5
+      swing2: 0.35
+      twist: 0.4
+    arm:
+      swing1: 1.1
+      swing2: 0.7
+      twist: 0.4
+    leg:
+      swing1: 0.7
+      swing2: 0.4
+      twist: 0.2

@@ -1,0 +1,12 @@
+name: SkRagdoll
+version: '1.0.0'
+main: dev.snowisnotcold.skragdoll.SkRagdollPlugin
+api-version: '1.21'
+authors: [snowisnotcold]
+depend: [Skript]
+commands:
+  skragdoll:
+    description: SkRagdoll admin commands.
+    usage: /skragdoll reload
+    permission: skragdoll.admin
+    permission-message: You don't have permission to do that.

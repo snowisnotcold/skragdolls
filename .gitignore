@@ -1,0 +1,9 @@
+.gradle/
+build/
+*.jar
+test123/
+broken-ragdolls
+image
+FIX-IT.png
+you-broke-it-again.png
+.claude/
